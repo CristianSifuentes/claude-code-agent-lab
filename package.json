@@ -1,0 +1,12 @@
+{
+  "name": "claude-code-agent-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A three-hour, hands-on Claude Code agent system with live NASA data.",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check src/apod.js && node --check public/app.js && node --test"
+  },
+  "engines": { "node": ">=20" }
+}
