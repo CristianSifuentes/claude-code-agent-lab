@@ -579,6 +579,8 @@ Si tu cuenta no tiene acceso de escritura, pide a una persona administradora que
 
 El criterio final no es repetir una respuesta literal de Claude. Es que otro desarrollador ejecute los comandos, vea los archivos esperados, obtenga las verificaciones descritas y sepa qué corregir si un resultado se desvía.
 
+Para repasar los conceptos que dan contexto a este laboratorio, consulta también los [apuntes de autoestudio de las clases 1 a 7](autoestudio-claude-code-clases-1-a-7.md). Incluyen ejercicios y preguntas de recuperación activa sobre harnesses, contexto, modos, subagentes, APIs, MCP y costos.
+
 ## Referencias oficiales
 
 - Instalación de Claude Code: https://code.claude.com/docs/en/overview
