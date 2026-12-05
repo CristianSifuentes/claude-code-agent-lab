@@ -131,6 +131,7 @@ story += [P("01  /  EL MODELO MENTAL", "CoverKicker"),
 arch = table([
     [P("CAPA", "TableHead"), P("RESPONSABILIDAD", "TableHead"), P("EVIDENCIA", "TableHead")],
     [P("NASA APOD", "TableCellBold"), P("Publica el registro de observacion", "TableCell"), P("Enlace oficial y fecha", "TableCell")],
+    [P("server.js", "TableCellBold"), P("Consulta endpoint fijo y cachea una hora", "TableCell"), P("Ruta local /api/apod", "TableCell")],
     [P("src/apod.js", "TableCellBold"), P("Valida, limpia y normaliza campos", "TableCell"), P("Pruebas con datos y URLs", "TableCell")],
     [P("public/app.js", "TableCellBold"), P("Pide datos y presenta estados", "TableCell"), P("Red, respuesta y error", "TableCell")],
     [P("public/index.html + CSS", "TableCellBold"), P("Presenta briefing accesible y adaptable", "TableCell"), P("Revision visual en dos anchos", "TableCell")],
@@ -138,7 +139,7 @@ arch = table([
 ], [38 * mm, 76 * mm, 42 * mm])
 story += [arch, Spacer(1, 6 * mm),
           P("API y MCP tienen papeles distintos", "H2x"),
-          P("La API de NASA es la fuente que la aplicacion consulta. MCP conecta Claude Code con una herramienta de consulta para investigar documentacion y datos externos. El codigo de la aplicacion decide que mostrar. Esta separacion evita confundir asistencia al desarrollo con la integracion del producto.", "Bodyx"),
+          P("La API de NASA es la fuente; server.js la consulta a traves de una ruta local y conserva una cache de una hora. MCP conecta Claude Code con una herramienta de consulta para investigar documentacion y datos externos. El codigo del navegador presenta los campos normalizados. Esta separacion evita confundir asistencia al desarrollo con la integracion del producto.", "Bodyx"),
           P("La API antigua de APOD fue retirada el 1 de diciembre de 2026. El laboratorio utiliza el nuevo endpoint WordPress y limita MCP Fetch a hosts de NASA. DEMO_KEY sirve para explorar con limites bajos.", "Smallx"),
           P('Fuentes oficiales: <link href="https://science.nasa.gov/wp-json/wp/v2/apod-basic/?api_key=DEMO_KEY" color="#276b55">NASA APOD</link>  |  <link href="https://api.nasa.gov/" color="#276b55">NASA Open APIs</link>  |  <link href="https://code.claude.com/docs/en/how-claude-code-works" color="#276b55">Claude Code: agent loop</link>', "Smallx"),
           PageBreak()]
