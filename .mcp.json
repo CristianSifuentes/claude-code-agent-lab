@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "nasa-fetch": {
+      "command": "uvx",
+      "args": [
+        "mcp-server-fetch==2026.11.11",
+        "--allowed-hosts",
+        "science.nasa.gov",
+        "assets.science.nasa.gov",
+        "api.nasa.gov"
+      ]
+    }
+  }
+}
