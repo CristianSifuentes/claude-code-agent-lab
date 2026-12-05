@@ -20,7 +20,7 @@ Build a small, reviewable mission briefing that shows NASA's Astronomy Picture o
 - `/mission-brief` guides an evidence-backed change from plan to verification.
 
 ## Data source
-The app uses NASA's current APOD WordPress endpoint. Do not use the archived `/planetary/apod` endpoint. The project MCP Fetch server is restricted to NASA hosts and is for Claude Code research; the app itself calls the public APOD endpoint directly.
+The local server uses NASA's current APOD WordPress endpoint and caches the response for one hour. The browser calls only `/api/apod`. Do not use the archived `/planetary/apod` endpoint. The project MCP Fetch server is restricted to NASA hosts and is for Claude Code research; it is separate from the app's API request.
 
 ## Ready-to-ship checklist
 - Requested behavior works at desktop and mobile widths.

@@ -38,7 +38,7 @@ La skill `/mission-brief` convierte ese reparto en un proceso repetible de plan,
 
 ## Recorrido de tres horas
 
-La agenda completa, prompts, criterios de listo y commits sugeridos están en [docs/three-hour-lab.md](docs/three-hour-lab.md). El informe breve para compartir con una empresa está en [docs/mission-control-lab.pdf](docs/mission-control-lab.pdf).
+La [agenda de tres horas](docs/three-hour-lab.md) da el recorrido breve. El [manual reproducible](docs/reproduction-manual.md) parte de una carpeta vacía e incluye comandos, prompts, archivos esperados, salidas y solución de fallos. El [PDF para compartir con una empresa](docs/mission-control-lab.pdf) se genera desde ese manual.
 
 ## Arquitectura
 

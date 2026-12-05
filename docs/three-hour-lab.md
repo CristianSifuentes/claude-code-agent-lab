@@ -1,5 +1,7 @@
 # Laboratorio guiado de 3 horas
 
+> Para reconstruir el proyecto desde una carpeta vacía con comandos, prompts, archivos y resultados esperados, sigue el [manual reproducible](reproduction-manual.md). Esta agenda resume el orden de trabajo.
+
 ## Resultado que vamos a construir
 
 Al terminar tendrás Mission Control Lab: una página que consulta la imagen astronómica del día (APOD) publicada por NASA, explica el dato, conserva la atribución y muestra estados de carga y error. El repositorio contiene tres subagentes, una skill, un servidor MCP Fetch limitado a dominios de NASA, comprobaciones reproducibles y un PDF listo para compartir.
@@ -70,11 +72,11 @@ Abre `http://localhost:4173`. Verifica que la página sirve y que puedes identif
 Usa dos exploraciones separadas. Claude puede descubrir los agentes del proyecto en `.claude/agents/`.
 
 ```text
-@codebase-guide Mapea el recorrido desde la carga de public/app.js hasta la presentación del APOD. No edites. Cita rutas y funciones.
+Usa el subagente codebase-guide. Mapea el recorrido desde la carga de public/app.js hasta la presentación del APOD. No edites. Cita rutas y funciones.
 ```
 
 ```text
-@source-researcher Confirma el endpoint vigente de NASA APOD, forma de la respuesta, límites DEMO_KEY y atribución requerida. Usa fuentes oficiales; no edites.
+Usa el subagente source-researcher. Confirma el endpoint vigente de NASA APOD, forma de la respuesta, límites DEMO_KEY y atribución requerida. Usa fuentes oficiales; no edites.
 ```
 
 Compara el informe con los archivos y enlaces. Los agentes entregan mapas parciales, no autoridad automática: verifica las rutas y la documentación.
@@ -103,12 +105,11 @@ Antes de cada commit, inspecciona `git diff --staged` y confirma que el contenid
 
 Secuencia sugerida:
 
-1. `docs: define the three-hour mission lab` — objetivo y guía de aprendizaje.
-2. `feat: build responsive mission briefing shell` — estructura, estilo y servidor local.
-3. `feat: connect current NASA APOD data` — normalización, presentación y estados de red.
-4. `feat: add Claude Code agent workflow` — subagentes, skill y MCP restringido.
-5. `test: verify APOD responses and project checks` — pruebas y comando de validación.
-6. `docs: add company walkthrough and PDF` — documento final y evidencia.
+1. `docs: define the three-hour mission workflow` - instrucciones y plan.
+2. `feat: build live NASA mission briefing` - servidor, interfaz, normalización y pruebas.
+3. `feat: add scoped Claude Code agent workflow` - agentes, MCP y skill.
+4. `docs: add company walkthrough PDF` - documentación y PDF inicial.
+5. `docs: clarify NASA data flow in company guide` - precisión final del flujo API.
 
 En la presentación a la empresa, explica el problema, el modelo mental, el reparto de agentes, la fuente real, las barreras de seguridad, cómo se verificó y qué queda fuera del prototipo. La URL y visibilidad de GitHub se configuran únicamente cuando la cuenta tenga autorización activa.
 
