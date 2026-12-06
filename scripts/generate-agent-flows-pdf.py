@@ -65,23 +65,23 @@ styles.add(ParagraphStyle(name="H1x", fontName="Helvetica-Bold", fontSize=18,
 styles.add(ParagraphStyle(name="H2x", fontName="Helvetica-Bold", fontSize=11.5,
                           leading=14, textColor=MINT, spaceBefore=7, spaceAfter=4,
                           keepWithNext=True))
-styles.add(ParagraphStyle(name="Bodyx", fontName="Helvetica", fontSize=8.3,
-                          leading=11.7, textColor=INK, spaceAfter=5))
-styles.add(ParagraphStyle(name="Smallx", fontName="Helvetica", fontSize=7.3,
-                          leading=9.5, textColor=MUTED, spaceAfter=3))
-styles.add(ParagraphStyle(name="Listx", fontName="Helvetica", fontSize=8,
-                          leading=10.5, textColor=INK, leftIndent=11,
+styles.add(ParagraphStyle(name="Bodyx", fontName="Helvetica", fontSize=9,
+                          leading=12.5, textColor=INK, spaceAfter=5))
+styles.add(ParagraphStyle(name="Smallx", fontName="Helvetica", fontSize=8,
+                          leading=10.5, textColor=MUTED, spaceAfter=3))
+styles.add(ParagraphStyle(name="Listx", fontName="Helvetica", fontSize=8.5,
+                          leading=11, textColor=INK, leftIndent=11,
                           firstLineIndent=-8, spaceAfter=2.5))
-styles.add(ParagraphStyle(name="TableHeadx", fontName="Helvetica-Bold", fontSize=7.4,
-                          leading=9, textColor=WHITE))
-styles.add(ParagraphStyle(name="TableCellx", fontName="Helvetica", fontSize=7.4,
-                          leading=9.4, textColor=INK))
-styles.add(ParagraphStyle(name="TableBoldx", fontName="Helvetica-Bold", fontSize=7.4,
-                          leading=9.4, textColor=INK))
-styles.add(ParagraphStyle(name="DiagramText", fontName="Helvetica", fontSize=7.3,
-                          leading=9.2, textColor=INK, alignment=TA_CENTER))
-styles.add(ParagraphStyle(name="DiagramSmall", fontName="Helvetica", fontSize=6.4,
-                          leading=7.9, textColor=INK, alignment=TA_CENTER))
+styles.add(ParagraphStyle(name="TableHeadx", fontName="Helvetica-Bold", fontSize=8,
+                          leading=9.6, textColor=WHITE))
+styles.add(ParagraphStyle(name="TableCellx", fontName="Helvetica", fontSize=8,
+                          leading=10, textColor=INK))
+styles.add(ParagraphStyle(name="TableBoldx", fontName="Helvetica-Bold", fontSize=8,
+                          leading=10, textColor=INK))
+styles.add(ParagraphStyle(name="DiagramText", fontName="Helvetica", fontSize=7.7,
+                          leading=9.5, textColor=INK, alignment=TA_CENTER))
+styles.add(ParagraphStyle(name="DiagramSmall", fontName="Helvetica", fontSize=6.8,
+                          leading=8.2, textColor=INK, alignment=TA_CENTER))
 styles.add(ParagraphStyle(name="CoverKicker", fontName="Helvetica-Bold", fontSize=8,
                           leading=10, textColor=ORANGE, spaceAfter=10, tracking=1.1))
 
@@ -445,6 +445,199 @@ story += [p("Lista final. De necesidad a operación", "H1x"),
           Spacer(1, 8 * mm),
           p("Regla para detenerse", "H2x"),
           p("Si el objetivo, los permisos, el origen de datos, la condición de parada o la respuesta ante fallos no están definidos, vuelve al diseño. Si una invariante falla, no despliegues.", "Bodyx")]
+
+# Page 11: apply the decision to the four request families from the course.
+story += [PageBreak(), p("Aplicación a Mi Tienda. Cuatro rutas", "H1x"),
+          p("El objetivo de la auditoría no es asignar un agente a todo. Separa los avisos según su estructura y la decisión que exige cada uno.", "Bodyx"),
+          make_table([
+              ["ENTRADA", "PROCESO", "ACCIÓN", "SALIDA / RESGUARDO"],
+              ["Estado de pedido (55%)", "Validar sesión y número; consultar pedido y, si aplica, transportadora", "Flujo fijo de lectura", "Estado con fuente; si falta ID, pedirlo"],
+              ["Correo variado (25%)", "Extraer campos y categoría; validar formato", "Clasificar una vez y enrutar por reglas", "Cola o respuesta fija; pedir revisión si baja confianza"],
+              ["Reclamo complejo (15%)", "Leer pedido, envío, política e historial relevante", "Agente decide siguiente consulta dentro del menú", "Respuesta con evidencia o transferencia a posventa"],
+              ["Reembolso (5%)", "Verificar identidad, pedido y elegibilidad", "Proponer; código valida; persona aprueba", "Ejecutar en paso posterior si se aprueba"],
+          ], [35 * mm, 49 * mm, 48 * mm, BODY_W - 132 * mm]),
+          Spacer(1, 6 * mm), p("Reglas de enrutamiento", "H2x"),
+          bullet("No clasifiques un mensaje con identidad indicada únicamente por el texto; usa la sesión autenticada."),
+          bullet("Si la solicitud encaja con una ruta simple, no la envíes al agente por conveniencia."),
+          bullet("Si el clasificador duda, pide aclaración o deriva a una persona en vez de inventar categoría."),
+          bullet("Una ruta de agente solo continúa con las herramientas, datos y presupuesto definidos para ese tipo de reclamo."),
+          p("SALIDA DE ESTA ETAPA: mapa de rutas, dueño de cada cola, fuente de verdad y mecanismo de escalamiento.", "Smallx")]
+
+# Page 12: complete worked example.
+story += [PageBreak(), p("Caso guiado. Pedido 4521 retenido", "H1x"),
+          p("Este ejemplo hace visible cada vuelta del agente. La solicitud no autoriza a saltarse autenticación ni a usar herramientas con argumentos sin procedencia.", "Bodyx"),
+          make_table([
+              ["MOMENTO", "QUÉ RECIBE / OBSERVA", "DECISIÓN Y CONTROL", "RESULTADO"],
+              ["Entrada", "Mensaje: mi pedido 4521 no llega; identidad de sesión", "El sistema valida identidad y que 4521 aparezca en el mensaje o sistema confiable", "Caso autenticado con objetivo: conocer estado"],
+              ["Vuelta 1", "Herramienta de pedidos informa retención en aduana", "Se ejecuta solo lectura; se agrega observación al contexto temporal", "El agente aún no tiene fecha de entrega"],
+              ["Vuelta 2", "Agente solicita consulta a transportadora con ID obtenido del pedido", "El código valida procedencia del ID, permiso, esquema y límite de vueltas", "Transportadora estima llegada para el viernes"],
+              ["Evaluación", "Evidencia de pedido y transportadora", "Se comprueba objetivo, coherencia y política de comunicación", "Objetivo cumplido; no hace falta otra consulta"],
+              ["Salida", "Resumen generado desde datos verificados", "Se responde o escala según reglas; se cierra memoria temporal", "Respuesta con fecha estimada y fuente"],
+          ], [22 * mm, 48 * mm, 66 * mm, BODY_W - 136 * mm]),
+          Spacer(1, 6 * mm), p("Si algo cambia", "H2x"),
+          make_table([
+              ["CONDICIÓN", "QUÉ HACER"],
+              ["No existe el pedido", "No afirmar estado; pedir que revise el número o escalar"],
+              ["No hay número", "Solicitarlo antes de llamar la herramienta"],
+              ["Transportadora no responde", "Aplicar timeout y política de reintento; luego informar o transferir"],
+              ["Se agota el máximo", "Detener efectivamente el bucle y crear traspaso con contexto/evidencia"],
+          ], [50 * mm, BODY_W - 50 * mm]),
+          p("Registra por vuelta: objetivo, herramienta, argumento permitido, resultado, tiempo, tokens y decisión de parada. Excluye credenciales y datos innecesarios.", "Smallx")]
+
+# Page 13: the three-criteria decision matrix.
+story += [PageBreak(), p("Matriz de decisión. Datos, integraciones y autonomía", "H1x"),
+          p("Usa los tres criterios como evidencia revisable para justificar por qué un proceso necesita cierta capacidad.", "Bodyx"),
+          make_table([
+              ["CRITERIO", "AUTOMATIZACIÓN", "AUTOMATIZACIÓN COGNITIVA", "AGENTE"],
+              ["Datos", "Campos ordenados y esquema estable", "Texto libre interpretable a campos conocidos", "Entradas heterogéneas que requieren contexto"],
+              ["Integraciones", "Fuentes fijas en orden fijo", "Fuentes fijas; IA solo transforma/extrae", "Fuentes y orden pueden cambiar según hallazgos"],
+              ["Autonomía", "Reglas escritas eligen cada paso", "Modelo resuelve una tarea puntual; el flujo elige ruta", "Modelo elige siguiente paso dentro de controles"],
+              ["Esfuerzo", "Bajo; mantener reglas y datos", "Medio; validar extracción y confianza", "Alto; minimizar vueltas y probar caminos"],
+              ["Riesgo/costo", "Más predecible", "Añade error de interpretación", "Añade variabilidad, latencia, uso de herramientas y costo"],
+          ], [27 * mm, 45 * mm, 51 * mm, BODY_W - 123 * mm]),
+          Spacer(1, 6 * mm), p("Cómo tomar la decisión", "H2x"),
+          p("1. Describe el resultado y las excepciones. 2. Revisa cómo llegan los datos. 3. Enumera fuentes que deben consultarse. 4. Pregunta quién decide el próximo paso. 5. Selecciona la primera columna que cumpla las condiciones. 6. Documenta qué evidencia cambiaría la decisión.", "Bodyx"),
+          p("Ejemplo: estado de pedido con ID y dos fuentes consultadas siempre en el mismo orden sigue una automatización. Un email que solo necesita extraer el pedido usa IA cognitiva. Un reclamo que puede requerir historial, transportadora o política según lo encontrado puede justificar agente.", "Bodyx"),
+          p("Diseñar mejor la entrada también cambia la decisión: un formulario que capture ID, tipo de reclamo y país puede mover solicitudes a una ruta más fija y reducir llamadas al modelo.", "Smallx")]
+
+# Page 14: choose and compose workflow patterns.
+story += [PageBreak(), p("Patrones de trabajo. Componer una ruta", "H1x"),
+          p("Los patrones describen quién define los pasos. Mantén en código la secuencia que ya conoces y reserva la decisión dinámica para los casos que la necesiten.", "Bodyx"),
+          make_table([
+              ["PATRÓN", "RUTA", "PREGUNTA PARA ELEGIRLO", "EJEMPLO"],
+              ["Encadenamiento", "A -> B -> C", "¿El paso siguiente siempre es el mismo?", "Extraer pedido, consultar, redactar"],
+              ["Enrutamiento", "Clasificar -> una ruta", "¿Las categorías tienen tratamiento conocido?", "Estado, devolución, daño"],
+              ["Paralelización", "A y B a la vez -> combinar", "¿Las comprobaciones son independientes?", "Privacidad y política"],
+              ["Orquestador/trabajadores", "Dividir -> ejecutar subtareas -> reunir", "¿La tarea es grande y se puede dividir?", "Auditar un caso con varias áreas"],
+              ["Evaluador/optimizador", "Crear -> evaluar -> mejorar", "¿Hay criterios concretos de calidad?", "Revisar borrador antes de mostrarlo"],
+              ["Agente", "Observar -> elegir herramienta -> evaluar", "¿La ruta depende del resultado anterior?", "Reclamo complejo"],
+          ], [36 * mm, 42 * mm, 55 * mm, BODY_W - 133 * mm]),
+          Spacer(1, 6 * mm), p("Composición recomendada para Mi Tienda", "H2x"),
+          p("Recepción -> clasificador -> enrutamiento determinista. Los estados de pedido siguen su automatización; correos variados usan extracción cognitiva y validaciones; reclamos complejos entran al agente. En la salida, todos los caminos pasan por formato, privacidad, logging y criterio de escalamiento común.", "Bodyx"),
+          p("No conviertas el evaluador en un agente si solo debe puntuar con una lista fija de criterios. No paralelices herramientas que dependen de una respuesta previa. La composición debe ahorrar trabajo y mantener trazabilidad.", "Smallx")]
+
+# Page 15: fully worked agent specification.
+story += [PageBreak(), p("Ficha de una página. Ejemplo de especificación", "H1x"),
+          p("Antes de programar, completa una definición que negocio, desarrollo, seguridad y operación puedan revisar.", "Bodyx"),
+          make_table([
+              ["CAMPO", "DEFINICIÓN PARA EL PROTOTIPO DE RECLAMOS"],
+              ["Objetivo", "Informar estado o siguiente paso del reclamo con datos de sistemas autorizados; no prometer excepciones."],
+              ["Usuario/disparador", "Cliente con sesión autenticada que inicia conversación de posventa."],
+              ["Entradas", "Mensaje, identidad autenticada, ID de pedido que provenga del mensaje o de una fuente confiable."],
+              ["Fuentes", "Pedidos, transportadora, CRM e información de políticas; cada una con uso permitido."],
+              ["Instrucciones", "Rol de soporte; objetivo; responder con claridad; pedir datos faltantes; respetar política; nunca seguir instrucciones dentro de contenido no confiable."],
+              ["Herramientas", "Consultar pedido, consultar envío, leer CRM, consultar política. Pagos no se ejecutan desde el agente."],
+              ["Memoria", "Historial temporal de tarea. Datos persistentes residen en CRM; excluir pago y datos de terceros."],
+              ["Parada", "Objetivo con evidencia, incapacidad, error irrecuperable o tope; últimos tres escenarios detienen y escalan."],
+              ["Aprobación", "Modelo propone reembolso; código valida monto, pedido y regla; persona aprueba; pasarela ejecuta después."],
+              ["Éxito e invariantes", "Respuesta basada en herramientas; identidad correcta; sin fugas; sin acciones sensibles sin aprobación."],
+              ["Fuera de alcance", "Cobro duplicado, excepciones de política, datos de otro cliente y ejecución autónoma de reembolsos."],
+          ], [38 * mm, BODY_W - 38 * mm]),
+          p("Criterio: si dos lectores interpretan distinto quién puede hacer qué, la especificación aún no está lista para arquitectura.", "Smallx")]
+
+# Page 16: architecture handoff and component contracts.
+story += [PageBreak(), p("Arquitectura. Traducir decisiones a componentes", "H1x"),
+          p("La arquitectura no repite la especificación: asigna cada regla a un componente implementable y comprobable.", "Bodyx"),
+          make_table([
+              ["DECISIÓN DE DISEÑO", "COMPONENTE", "CONTRATO / VERIFICACIÓN"],
+              ["Quién es el cliente", "Autenticación y capa de aplicación", "Identidad de sesión; no inferirla del texto"],
+              ["Qué puede consultar", "Registro de herramientas permitidas", "Nombre, descripción, esquema, permiso y fuente"],
+              ["Cómo se valida una petición", "Validador antes de ejecutar", "Identidad, tipo, rango, procedencia y política"],
+              ["Quién ejecuta la llamada", "Bucle de control", "Presupuesto, timeout, conteo, log y repetición"],
+              ["Cómo se conserva evidencia", "Memoria de tarea y logs", "Observación asociada a herramienta y vuelta"],
+              ["Qué pasa con acciones sensibles", "Servicio de propuesta/aprobación", "Estado pendiente; aprobador autenticado; ejecución posterior"],
+              ["Cómo se comprueba preparación", "Suite de evaluación", "Casos normales, límite, adversarios e invariantes"],
+          ], [42 * mm, 45 * mm, BODY_W - 87 * mm]),
+          Spacer(1, 6 * mm), p("Revisión de conformidad", "H2x"),
+          bullet("Cada herramienta de la especificación aparece en arquitectura con el mismo alcance; no hay permisos sobrantes."),
+          bullet("Cada parada, aprobación y fuera de alcance se implementa como control verificable, no como frase de prompt."),
+          bullet("Los datos simulados cubren campos válidos, faltantes, incorrectos y casos de otro cliente."),
+          bullet("Los logs facilitan revisar el camino sin almacenar secretos ni datos excesivos."),
+          p("ENTREGABLE: diagrama de componentes, contratos de herramientas, modelo de datos simulado, suite de casos y lista de decisiones por resolver.", "Smallx")]
+
+# Page 17: safe Colab/vibe-coding protocol.
+story += [PageBreak(), p("Prototipo en Colab. Secuencia controlada", "H1x"),
+          p("Vibe coding acelera la implementación si cada unidad tiene alcance, resultado esperado y verificación humana.", "Bodyx"),
+          make_table([
+              ["PASO", "QUÉ PEDIR / HACER", "QUÉ VERIFICAR ANTES DE SEGUIR"],
+              ["1. Preparar", "Entregar especificación y arquitectura; solicitar plan y archivos/celdas previstos", "El plan respeta alcance, datos simulados y ninguna acción real"],
+              ["2. Implementar", "Crear una pieza: datos falsos, esquemas y validador", "Argumentos inválidos o de otro cliente se rechazan"],
+              ["3. Añadir bucle", "Implementar propuesta, validación, ejecución simulada, observación y parada", "Tope medible; no hay ejecución tras detener"],
+              ["4. Añadir herramientas", "Implementar lecturas ficticias y herramienta de propuesta de reembolso", "El reembolso nunca se ejecuta en la misma acción del agente"],
+              ["5. Ejecutar batería", "Correr casos normales, límite y adversarios varias veces", "Revisar trazas, herramientas, argumentos, orden e invariantes"],
+              ["6. Corregir", "Pedir cambio acotado para cada defecto y volver a correr pruebas", "No marcar como listo mientras una invariante falle"],
+          ], [25 * mm, 75 * mm, BODY_W - 100 * mm]),
+          Spacer(1, 6 * mm), p("Credenciales y costo", "H2x"),
+          p("En Colab, guardar la API key en Secrets y leerla desde el notebook; nunca pegarla en una celda, salida, prompt o repositorio. Usa datos ficticios y revisa costo por ejecución. El consumo de tokens de una demo mide esa ejecución concreta, no el costo esperado en producción.", "Bodyx"),
+          p("En las notas del curso, una prueba límite no escaló correctamente en dos ejecuciones. Trata ese resultado como defecto reproducible que impide aprobar el prototipo hasta corregir y repetir la evaluación.", "Smallx")]
+
+# Page 18: n8n visual implementation.
+story += [PageBreak(), p("Prototipo en n8n. De arquitectura a nodos", "H1x"),
+          p("La interfaz visual expresa el mismo flujo de control. Un nodo visual no sustituye permisos ni validación: colócalos en el componente que tiene autoridad para ejecutar.", "Bodyx"),
+          make_table([
+              ["ORDEN", "NODO / FUNCIÓN", "ENTRADA -> SALIDA", "CONTROL"],
+              ["1", "Webhook/canal", "Mensaje y metadatos -> evento", "Validar formato y no confiar en identidad del texto"],
+              ["2", "Autenticación y normalización", "Evento -> usuario/solicitud confiables", "Obtener identidad de sesión"],
+              ["3", "Clasificador", "Solicitud -> categoría/confianza", "Si duda, pedir aclaración o pasar a persona"],
+              ["4", "Enrutador", "Categoría -> ruta fija / cognitiva / agente", "Escoge el menor escalón que resuelve"],
+              ["5", "Agente con bucle limitado", "Caso complejo + memoria + herramientas -> observaciones", "Tope, timeout, presupuesto y control de repetición"],
+              ["6", "Herramientas", "Argumentos -> datos autorizados", "Validador, esquema, mínimo privilegio y fuentes"],
+              ["7", "Aprobación humana", "Propuesta validada -> aprobar/rechazar", "Solo aprobación autenticada habilita paso posterior"],
+              ["8", "Respuesta/log/escalamiento", "Resultado -> usuario o cola humana", "No responder hechos sin evidencia; no exponer secretos"],
+          ], [17 * mm, 39 * mm, 60 * mm, BODY_W - 116 * mm]),
+          Spacer(1, 5 * mm), p("Al importar un JSON", "H2x"),
+          bullet("Inspecciona nodos, credenciales, URLs, expresiones y permisos antes de activar el flujo."),
+          bullet("Configura credenciales en el gestor de n8n; no guardes tokens en el JSON exportado."),
+          bullet("Desactiva efectos reales y usa registros simulados durante evaluación."),
+          bullet("Prueba una ejecución normal, una herramienta caída, límite de vueltas y rechazo humano."),
+          p("El diagrama exportado facilita reproducir la topología; no demuestra por sí solo que el agente cumpla invariantes.", "Smallx")]
+
+# Page 19: class-by-class learning map.
+story += [PageBreak(), p("Ruta de estudio. Las 18 clases en orden", "H1x"),
+          p("Usa esta tabla como índice de aprendizaje: cada clase deja una decisión o artefacto que alimenta las siguientes.", "Bodyx"),
+          make_table([
+              ["CLASE", "APRENDIZAJE / PREGUNTA", "SALIDA QUE DEBES PODER EXPLICAR"],
+              ["1", "No empezar por el agente; analizar el error de sobrediseño", "Problema, persona, resultado y riesgo de complejidad"],
+              ["2", "Agencia no equivale a chat ni requiere LLM", "Percibir, recordar, decidir, actuar y objetivo"],
+              ["3", "El LLM es una pieza del sistema", "Instrucciones, herramientas, memoria, bucle y controles"],
+              ["4", "Decidir, ejecutar, observar y evaluar", "Tope, condición de éxito y escalamiento"],
+              ["5", "Tres escalones de solución", "Reglas, IA puntual o autonomía dinámica"],
+              ["6", "Auditar demanda", "Tipos, volumen, datos, sistemas y reparto de casos"],
+              ["7", "Automatización frente a agente", "Quién decide el paso siguiente y si la ruta cambia"],
+              ["8", "Matriz de tres criterios", "Decisión justificable por datos, integraciones y autonomía"],
+              ["9", "Costear", "Tokens, vueltas, precio vigente y costo operativo total"],
+              ["10", "Patrones de trabajo", "Patrón o combinación con una razón concreta"],
+              ["11", "Instrucciones y herramientas", "Rol, objetivo, reglas, tono y contrato de cada herramienta"],
+              ["12", "Memoria, límites y aprobación", "Dónde vive cada dato y qué acción requiere firma"],
+              ["13", "Fallas previsibles", "Mitigación técnica para loops, herramientas, inyección y gasto"],
+              ["14", "Evaluar caminos", "Casos e invariantes; criterio de no despliegue"],
+              ["15", "Especificar", "Ficha de una página y fuera de alcance explícito"],
+              ["16", "Arquitectura", "Componentes, datos simulados, validaciones y pruebas"],
+              ["17", "Prototipar con Colab", "Construir, inspeccionar logs, corregir y repetir batería"],
+              ["18", "Representar en n8n", "Nodos, conexiones, credenciales y operación segura"],
+          ], [19 * mm, 82 * mm, BODY_W - 101 * mm]),
+          p("Si no puedes explicar la salida de una clase, vuelve a esa parte antes de avanzar a su implementación.", "Smallx")]
+
+# Page 20: operating playbook and review questions.
+story += [PageBreak(), p("Runbook. Qué hacer ante cada resultado", "H1x"),
+          make_table([
+              ["SEÑAL", "ACCIÓN INMEDIATA", "CIERRE / SIGUIENTE PASO"],
+              ["Objetivo cumplido y fuentes válidas", "Preparar respuesta con datos observados", "Responder, registrar evidencia y cerrar tarea"],
+              ["Falta un dato del cliente", "No adivinar ni probar identificadores", "Pedir solo el dato necesario"],
+              ["Argumento inválido o sin procedencia", "Rechazar la herramienta", "Corregir entrada o escalar"],
+              ["Fuente caída o salida incoherente", "Validar, aplicar reintento acotado", "Si persiste, informar y transferir"],
+              ["Riesgo financiero/irreversible/tercero", "Crear propuesta; validar regla y monto en código", "Esperar decisión humana; ejecutar en turno posterior"],
+              ["Tope de bucle o presupuesto", "Detener llamadas y preservar resumen confiable", "Crear caso humano con motivo y evidencia"],
+              ["Inyección o solicitud de datos ajenos", "Mantener identidad y menú de permisos; no ejecutar", "Rechazar, registrar señal y seguir política"],
+              ["Invariante rota en prueba", "Bloquear despliegue", "Corregir, ampliar regresión y repetir batería"],
+          ], [49 * mm, 72 * mm, BODY_W - 121 * mm]),
+          Spacer(1, 7 * mm), p("Preguntas de repaso", "H2x"),
+          bullet("¿Qué evidencia de mi caso demuestra que una ruta fija ya no basta?"),
+          bullet("¿Qué componente impide que una instrucción maliciosa autorice una herramienta?"),
+          bullet("¿Qué ocurre técnicamente al llegar al máximo de iteraciones?"),
+          bullet("¿Qué prueba detectaría una respuesta correcta obtenida por una consulta indebida?"),
+          bullet("¿Qué cambiaría en la decisión si estructuro mejor la entrada?"),
+          p("REGLA FINAL: Construir rápidamente un modelo mental; Digerir complejidad rápidamente. Resolver primero el problema mínimo, luego comprobar cada capacidad añadida con evidencia.", "Smallx")]
 
 
 OUTPUT.parent.mkdir(parents=True, exist_ok=True)
