@@ -4,7 +4,7 @@
 
 **Duración orientativa:** 3 horas de trabajo enfocado. La duración no incluye resolver problemas de red o instalar herramientas corporativas.
 
-**Resultado final:** una aplicación web que consulta la imagen astronómica del día (APOD) de NASA y presenta título, fecha, imagen o vídeo, explicación, atribución y enlace a la fuente. El navegador consulta un proxy local con caché. El repositorio también incluye tres subagentes, la skill `/mission-brief`, un MCP Fetch limitado a dominios NASA, pruebas y este manual.
+**Resultado final:** una aplicación web que muestra NASA APOD y una galería de imágenes públicas recientes recibidas desde el rover Perseverance. Presenta título, fechas de captura y recepción, descripción, crédito y enlace a NASA. La galería no es una transmisión en vivo ni controla el rover. El navegador consulta proxies locales con caché. El repositorio también incluye tres subagentes, la skill `/mission-brief`, un MCP Fetch limitado a dominios NASA, pruebas y este manual.
 
 > **Construir rápidamente un modelo mental:** Claude Code reúne el modelo, sus herramientas y el ciclo de explorar, actuar y verificar. Las instrucciones del proyecto, los subagentes y MCP agregan capacidades con límites explícitos.
 >
@@ -57,6 +57,7 @@ mission-control-lab/
 |-- scripts/generate-pdf.py
 |-- server.js
 |-- src/apod.js
+|-- src/mars.js
 `-- test/apod.test.js
 ```
 
@@ -173,10 +174,11 @@ Activa Plan Mode con `Shift+Tab` hasta que Claude indique que está en modo Plan
 
 ```text
 Estamos en una carpeta vacía. Diseña un plan de máximo 6 hitos para crear Mission Control Lab.
-Debe correr con Node.js 20+, sin dependencias npm de ejecución. El navegador debe consultar
-una ruta local /api/apod; server.js consultará el endpoint actual de NASA APOD, filtrará los
-campos utilizados y cacheará una hora. src/apod.js normalizará y validará los datos. La interfaz
-debe mostrar imagen o video, fecha, explicación, crédito, enlace, carga, error y reintento.
+Debe correr con Node.js 20+, sin dependencias npm de ejecución. El navegador consulta
+/api/apod y /api/mars-images. server.js obtiene APOD y el catálogo raw público de Perseverance,
+aplica caché de una hora a APOD y diez minutos a Marte. src/apod.js y src/mars.js normalizan los
+datos y validan sus URLs. La interfaz muestra APOD y una galería paginada con cámara, sol, fechas,
+crédito y enlaces. Aclara que son imágenes recibidas/publicadas, no un video en vivo.
 Incluye 3 subagentes, una skill, configuración MCP con hosts permitidos, pruebas Node y PDF.
 Para cada hito, indica archivos, aceptación observable, comandos de verificación y riesgos.
 No edites archivos todavía.
@@ -193,7 +195,7 @@ Cambia a un modo que permita editar. Pide solo la carcasa; dejar los datos para 
 ```text
 Implementa ahora solo la carcasa y el servidor local. Actualiza package.json con type=module,
 scripts start="node server.js" y check="node --check server.js && node --check src/apod.js
-&& node --check public/app.js && node --test", y engines.node >=20. No agregues dependencias.
+&& node --check src/mars.js && node --check public/app.js && node --test", y engines.node >=20. No agregues dependencias.
 server.js debe servir archivos de public/ y src/ desde 127.0.0.1:4173, manejar ruta inexistente
 como 404, rechazar rutas que escapen de esas carpetas y escuchar process.env.PORT si existe.
 public/index.html debe ser HTML semántico en español y enlazar /styles.css y /app.js.
@@ -229,10 +231,11 @@ Implementa el briefing visual en español dentro de public/index.html y public/s
 Mantén una estética de centro de observación espacial: fondo oscuro, acento naranja y verde,
 jerarquía visual clara, contraste legible y movimiento reducido respetado. La página tendrá
 encabezado, título, fecha/UTC, tira de estado NASA, botón actualizar, panel de imagen, panel de
-informe, crédito, enlace NASA, mensaje inferior y pie. Añade IDs estables para fecha, estado,
-imagen, video, título, explicación, crédito, enlace y botón. Crea skeleton de carga y contenedor
-de error accesible. No implementes todavía la consulta NASA. No agregues librerías ni imágenes
-remotas inventadas. Al final dime cómo revisar ancho de escritorio y ancho móvil.
+informe, galería de Perseverance con tarjetas responsivas, crédito, enlace NASA, mensaje inferior
+y pie. Las tarjetas mostrarán sol, cámara, fecha de captura y recepción. Añade IDs estables para
+fecha, estado, imagen, video, título, explicación, crédito, enlace y botón. Crea skeleton de carga
+y contenedor de error accesible. No implementes todavía la consulta NASA. No agregues librerías ni
+imágenes remotas inventadas. Al final dime cómo revisar ancho de escritorio y ancho móvil.
 ```
 
 Resultado esperado: estructura semántica; textos alternativos; botón actualizable por teclado; media y error distinguibles; reglas CSS para pantallas estrechas. Abre el navegador en `http://localhost:4173`, recarga y cambia el ancho a móvil. El diseño no debe desbordarse horizontalmente.
@@ -277,6 +280,39 @@ curl -i http://127.0.0.1:4173/api/apod
 Respuesta esperada: HTTP 200 y JSON que contiene al menos una observación con `date`, `title`, `media_type` y, según el medio, `hdurl` o `url`. No compares el título con un ejemplo de este manual; NASA cambia APOD. Si recibes 502, comprueba internet, revisa la respuesta del servidor y reintenta después. No soluciones el error cambiando al endpoint retirado.
 
 Al recargar la página, espera un título, fecha, contenido y crédito. Usa “Actualizar”: debe consultar de nuevo la ruta local; la caché puede devolver el mismo APOD durante una hora.
+
+### Paso 6.1. Añadir la galería de imágenes de Marte
+
+La galería consume las imágenes públicas raw de Perseverance que NASA publica en su [catálogo oficial](https://mars.nasa.gov/mars2020/multimedia/raw-images/). El feed `/rss/api/` entrega los registros usados para listar imágenes. Esta galería es distinta de APOD y no es una transmisión en vivo.
+
+Pide implementar la galería en una unidad separada:
+
+```text
+Añade un endpoint local GET /api/mars-images?page=N con N entero de 0 a 50. El servidor
+construye una URL fija a https://mars.nasa.gov/rss/api/ usando feed=raw_images,
+category=mars2020, feedtype=json, ver=1.2, num=18, order=sol desc y extended=sample_type::full,.
+No aceptes URLs ni filtros libres del navegador. Aplica timeout de 12 s y caché por página de
+10 minutos; si NASA falla, puedes devolver la página previamente cacheada marcada stale.
+
+Crea src/mars.js para normalizar payload.images. Conserva ID, sol, cámara, título, descripción,
+date_taken_utc, date_received, crédito, miniatura, imagen grande y enlace a la ficha NASA. Solo
+acepta HTTPS y host mars.nasa.gov para esos enlaces e imágenes. Limpia etiquetas a texto.
+La interfaz crea tarjetas DOM con textContent, usa imágenes lazy, distingue captura de recepción,
+permite actualizar y paginar, y conserva el enlace al catálogo oficial si falla la API. Aclara que
+son fotos recibidas y publicadas, no una cámara en vivo. No agregues dependencias.
+```
+
+Archivos esperados: `server.js`, `src/mars.js`, `public/app.js`, `public/index.html`, `public/styles.css` y `package.json`.
+
+Comprueba el proxy local con:
+
+```sh
+curl -i 'http://127.0.0.1:4173/api/mars-images?page=0'
+```
+
+Respuesta esperada: HTTP 200 y JSON con `images`, `page`, `totalResults`, `fetchedAt` y `stale`. Cada imagen debería tener sol, cámara, fechas cuando NASA las entrega, crédito, URL de miniatura y enlace a su ficha. No esperes un título fijo ni imágenes nuevas en cada consulta.
+
+En la interfaz, confirma que APOD sigue funcionando aunque el catálogo de Marte falle; “Cargar más” añade tarjetas sin duplicados; cada tarjeta muestra captura y recepción por separado; y el enlace abre la ficha de NASA.
 
 ## Paso 7. Añadir pruebas y comprobaciones reproducibles
 
@@ -483,16 +519,19 @@ En otra terminal:
 ```sh
 curl -i http://127.0.0.1:4173/
 curl -i http://127.0.0.1:4173/src/apod.js
+curl -i http://127.0.0.1:4173/src/mars.js
 curl -i http://127.0.0.1:4173/api/apod
+curl -i 'http://127.0.0.1:4173/api/mars-images?page=0'
 ```
 
 En Windows PowerShell, usa `curl.exe` para evitar el alias de `curl`, o consulta el JSON directamente:
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:4173/api/apod | ConvertTo-Json -Depth 5
+Invoke-RestMethod 'http://127.0.0.1:4173/api/mars-images?page=0' | ConvertTo-Json -Depth 5
 ```
 
-Esperado: HTTP 200 para la página, el módulo JavaScript y APOD; el JSON de APOD tiene fecha, título, tipo de medio y URL correspondiente. Si el último endpoint devuelve 502, la app debe presentar mensaje de red y botón actualizable, no una pantalla rota.
+Esperado: HTTP 200 para la página, ambos módulos JavaScript, APOD y el catálogo de Marte cuando NASA esté disponible. APOD tiene fecha, título, tipo de medio y URL; Marte devuelve imágenes con URLs en `mars.nasa.gov`. Si falla un endpoint, esa sección muestra un error comprensible y permite reintentar; la otra sección sigue funcionando.
 
 Deja el servidor en marcha y abre `http://localhost:4173`. Recorre esta lista:
 
@@ -504,6 +543,9 @@ Deja el servidor en marcha y abre `http://localhost:4173`. Recorre esta lista:
 6. En ancho de móvil, no aparece desplazamiento horizontal; el informe queda debajo del medio.
 7. Al desconectar internet y recargar, aparece estado de error comprensible. Reconecta y pulsa actualizar.
 8. Confirma que la consola no muestra errores y que la aplicación presenta texto externo usando contenido de texto, no HTML ejecutable.
+9. La galería muestra sol, cámara, crédito, fecha de captura y fecha de recepción cuando están disponibles.
+10. “Cargar más” añade tarjetas sin duplicados y cada enlace abre la ficha oficial de NASA.
+11. La página aclara que son imágenes publicadas, no transmisión en vivo.
 
 Detén el servidor con `Ctrl+C`. Ejecuta `git diff --check` y `git status --short`; no debe haber whitespace defectuoso ni claves personales.
 
@@ -561,6 +603,7 @@ Si tu cuenta no tiene acceso de escritura, pide a una persona administradora que
 | `EADDRINUSE` al usar `npm start` | Otro proceso ya ocupa el puerto 4173 | Cierra el servidor anterior. macOS/Linux: `PORT=4174 npm start`. PowerShell: `$env:PORT=4174; npm start`. Abre el puerto indicado. |
 | Página 404 o módulo no encontrado | Ruta de archivo incorrecta | Comprueba el árbol y que server.js sirve `public/` y `src/`. |
 | `/api/apod` responde 502 | NASA/red no disponible o cuota DEMO_KEY | Comprueba `curl` al endpoint oficial y el error de servidor; reintenta luego o usa clave propia permitida. |
+| `/api/mars-images` responde 502 | Feed raw de NASA temporalmente no disponible o cambió su respuesta | Conserva APOD, abre el catálogo oficial de NASA; reintenta luego y revisa el esquema antes de cambiar el normalizador. |
 | Imagen rota pero JSON 200 | URL de medio faltante o dominio cambiado | Revisa `hdurl`, tipo de medio y consola; actualiza allowlist solo tras verificar fuente oficial. |
 | El subagente no aparece | Ruta o frontmatter inválidos; agente creado después de iniciar | Valida `.claude/agents/<name>.md` y reinicia la sesión. |
 | MCP no conecta | `uvx`, red o aprobación pendiente | Comprueba `uvx --version`, acepta el servidor solicitado y revisa `/mcp`. |
@@ -571,6 +614,7 @@ Si tu cuenta no tiene acceso de escritura, pide a una persona administradora que
 ## Presentación final: qué debe poder explicar el equipo
 
 - Qué problema resuelve el briefing y cuál es la ruta de datos.
+- Cómo se diferencia APOD de las imágenes raw de Perseverance, y por qué la galería no es una cámara en vivo.
 - Por qué hay una API de aplicación y una integración MCP para investigación; qué responsabilidad tiene cada una.
 - Qué pregunta responde cada subagente, qué herramientas usa y qué no puede hacer.
 - Cómo se manejan respuesta inválida, URL de medio no segura, caída de red y cuota de NASA.

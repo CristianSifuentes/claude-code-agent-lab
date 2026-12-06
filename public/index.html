@@ -8,6 +8,7 @@
     <title>Mission Control | Space Briefing</title>
     <link rel="preconnect" href="https://science.nasa.gov" />
     <link rel="preconnect" href="https://assets.science.nasa.gov" />
+    <link rel="preconnect" href="https://mars.nasa.gov" />
     <link rel="stylesheet" href="/styles.css" />
     <script type="module" src="/app.js"></script>
   </head>
@@ -25,8 +26,8 @@
         <section class="hero-intro">
           <div>
             <p class="eyebrow"><span class="eyebrow-line"></span> CENTRO DE OBSERVACIÓN · TIERRA</p>
-            <h1>El universo,<br /><em>en tiempo real.</em></h1>
-            <p class="intro-copy">Una ventana diaria a lo que hay más allá. Datos e imágenes publicados por NASA, reunidos en un briefing para curiosos.</p>
+            <h1>El universo,<br /><em>más cerca.</em></h1>
+            <p class="intro-copy">Una ventana a lo que hay más allá: la imagen astronómica del día y fotografías recientes recibidas desde Marte.</p>
           </div>
           <div class="date-card"><span class="date-label">FECHA DE OBSERVACIÓN</span><strong id="today-date">CARGANDO</strong><span class="date-time" id="utc-time">UTC --:--</span></div>
         </section>
@@ -60,7 +61,24 @@
           </article>
         </section>
 
-        <section class="bottom-note"><span class="note-icon">⌁</span><p>Los datos viajan desde los archivos de NASA hasta esta pantalla. La imagen cambia cada día; la curiosidad no tiene límite.</p><span class="note-coordinates">MISSION LOG · 001</span></section>
+        <section class="mars-section" aria-labelledby="mars-heading">
+          <div class="mars-section-head">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line"></span> SEÑAL DE SUPERFICIE · MARTE</p>
+              <h2 id="mars-heading">Imágenes recientes de Perseverance</h2>
+              <p class="mars-intro">Fotografías recibidas y publicadas por NASA. No es una transmisión en vivo.</p>
+            </div>
+            <div class="mars-actions">
+              <button id="mars-refresh" class="refresh-button" type="button">↻ ACTUALIZAR</button>
+              <button id="mars-load-more" class="refresh-button secondary" type="button" hidden>CARGAR MÁS</button>
+            </div>
+          </div>
+          <p id="mars-status" class="mars-status" role="status" aria-live="polite">Consultando el catálogo de imágenes de NASA…</p>
+          <div id="mars-gallery" class="mars-gallery" aria-live="polite"></div>
+          <a class="mars-source" href="https://mars.nasa.gov/mars2020/multimedia/raw-images/" target="_blank" rel="noreferrer">ABRIR CATÁLOGO OFICIAL DE NASA ↗</a>
+        </section>
+
+        <section class="bottom-note"><span class="note-icon">⌁</span><p>APOD cambia a diario. Las fotos de Marte se muestran cuando NASA las recibe y publica; la curiosidad no tiene límite.</p><span class="note-coordinates">MISSION LOG · 001</span></section>
       </main>
       <footer class="footer"><span>MISSION CONTROL LAB</span><span>HECHO EN LA TIERRA, CON DATOS DEL ESPACIO</span><a href="https://science.nasa.gov/" target="_blank" rel="noreferrer">NASA SCIENCE ↗</a></footer>
     </div>

@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "A three-hour, hands-on Claude Code agent system with live NASA data.",
+  "description": "A three-hour, hands-on Claude Code agent system using public NASA data.",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check src/apod.js && node --check public/app.js && node --test"
+    "check": "node --check server.js && node --check src/apod.js && node --check src/mars.js && node --check public/app.js && node --test"
   },
   "engines": { "node": ">=20" }
 }

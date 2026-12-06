@@ -1,7 +1,7 @@
 # Mission Control Lab
 
 ## Goal
-Build a small, reviewable mission briefing that shows NASA's Astronomy Picture of the Day (APOD), while teaching a team to use Claude Code deliberately: plan first, delegate bounded research, connect a source, and verify the result.
+Build a small, reviewable mission briefing that shows NASA's Astronomy Picture of the Day (APOD) and published Perseverance raw images, while teaching a team to use Claude Code deliberately: plan first, delegate bounded research, connect a source, and verify the result.
 
 ## Working agreements
 - Keep one user-visible change per task and keep the current chat focused on that task.
@@ -20,7 +20,7 @@ Build a small, reviewable mission briefing that shows NASA's Astronomy Picture o
 - `/mission-brief` guides an evidence-backed change from plan to verification.
 
 ## Data source
-The local server uses NASA's current APOD WordPress endpoint and caches the response for one hour. The browser calls only `/api/apod`. Do not use the archived `/planetary/apod` endpoint. The project MCP Fetch server is restricted to NASA hosts and is for Claude Code research; it is separate from the app's API request.
+The local server uses NASA's current APOD WordPress endpoint and caches the response for one hour. The browser calls only `/api/apod`. Do not use the archived `/planetary/apod` endpoint. The Mars gallery uses NASA's public Perseverance raw-image feed through a fixed server-side proxy at `/api/mars-images`; validate media URLs to `mars.nasa.gov`, display capture and receipt dates separately, and label the gallery as delayed/public images rather than a live stream. Cache image metadata to avoid excessive requests. The project MCP Fetch server is restricted to NASA hosts and is separate from app data requests.
 
 ## Ready-to-ship checklist
 - Requested behavior works at desktop and mobile widths.

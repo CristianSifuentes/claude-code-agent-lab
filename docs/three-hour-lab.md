@@ -4,7 +4,7 @@
 
 ## Resultado que vamos a construir
 
-Al terminar tendrás Mission Control Lab: una página que consulta la imagen astronómica del día (APOD) publicada por NASA, explica el dato, conserva la atribución y muestra estados de carga y error. El repositorio contiene tres subagentes, una skill, un servidor MCP Fetch limitado a dominios de NASA, comprobaciones reproducibles y un PDF listo para compartir.
+Al terminar tendrás Mission Control Lab: una página que muestra APOD y una galería de imágenes públicas recientes de Perseverance recibidas por NASA. Conserva la atribución, presenta las fechas de captura y recepción, y avisa que no es video en directo. El repositorio contiene tres subagentes, una skill, un servidor MCP Fetch limitado a dominios de NASA, comprobaciones reproducibles y un PDF listo para compartir.
 
 ## Mapa de aprendizaje
 
@@ -30,7 +30,7 @@ No se necesita una API key para la demostración. NASA ofrece `DEMO_KEY` con lí
 | 20–45 min | Crear y planear | Plan aceptado y alcance pequeño, con condiciones de terminado. |
 | 45–75 min | Construir la interfaz | Estructura visual y estados de carga/error funcionando. |
 | 75–105 min | Entender y delegar | Dos informes separados: mapa del repo y verificación de NASA. |
-| 105–135 min | Conectar | APOD real llega, se normaliza y aparece con su fuente. |
+| 105–135 min | Conectar | APOD y el feed de imágenes de Marte llegan por proxies fijos, se normalizan y muestran su fuente. |
 | 135–160 min | Revisar y corregir | Pruebas, navegador, consola y hasta tres rondas de corrección. |
 | 160–180 min | Comunicar y compartir | Diff revisado, commits atómicos y guía PDF para la empresa. |
 
@@ -85,7 +85,7 @@ Compara el informe con los archivos y enlaces. Los agentes entregan mapas parcia
 
 ### 5. Conectar fuente y MCP (105–135)
 
-La aplicación consulta `/api/apod`; `server.js` llama al endpoint APOD de NASA con caché de una hora y devuelve solo los campos que usa la interfaz. La skill `mission-brief` acompaña cambios; el servidor MCP `nasa-fetch` le permite a Claude inspeccionar páginas NASA sin abrir acceso de fetch a cualquier dominio. Para que Claude Code cargue la configuración, revisa `.mcp.json`, acepta el servidor cuando lo solicite y consulta la lista de herramientas disponibles.
+La aplicación consulta `/api/apod` y `/api/mars-images`; `server.js` llama a fuentes fijas de NASA, aplica caché y entrega campos normalizados. La galería carga páginas de fotos públicas de Perseverance, con cámara, sol, atribución y fechas de captura y recepción. Amplía una foto para verla en alta resolución o abre su ficha original en NASA. Las imágenes ya fueron recibidas y publicadas; no hay transmisión en vivo ni control del rover. La skill `mission-brief` acompaña cambios; el servidor MCP `nasa-fetch` le permite a Claude inspeccionar páginas NASA sin abrir acceso de fetch a cualquier dominio. Para que Claude Code cargue la configuración, revisa `.mcp.json`, acepta el servidor cuando lo solicite y consulta la lista de herramientas disponibles.
 
 Prueba la petición en la aplicación. Verifica el título, fecha, medios, descripción y atribución contra el enlace NASA. La respuesta de NASA puede variar entre imagen y vídeo; ambas formas tienen que mostrarse correctamente.
 
@@ -106,7 +106,7 @@ Antes de cada commit, inspecciona `git diff --staged` y confirma que el contenid
 Secuencia sugerida:
 
 1. `docs: define the three-hour mission workflow` - instrucciones y plan.
-2. `feat: build live NASA mission briefing` - servidor, interfaz, normalización y pruebas.
+2. `feat: build NASA mission briefing` - servidor, interfaz, normalización y pruebas.
 3. `feat: add scoped Claude Code agent workflow` - agentes, MCP y skill.
 4. `docs: add company walkthrough PDF` - documentación y PDF inicial.
 5. `docs: clarify NASA data flow in company guide` - precisión final del flujo API.
