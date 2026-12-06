@@ -50,6 +50,8 @@ Antes de aceptar “hagamos un agente”, describe el trabajo que quieres resolv
 
 **Regla:** no confundas “se puede construir con un agente” con “se debe construir con un agente”. La autonomía añade capacidad y también riesgo, costo y latencia.
 
+> **Idea clave — sube solo hasta el nivel de autonomía que el problema necesita.** Reglas fijas corresponden a una automatización; una tarea puntual de lectura o interpretación puede ser un paso de IA dentro de un flujo fijo; delega decisiones de varios pasos a un agente solo cuando el camino dependa de lo que vaya descubriendo.
+
 ## 2. Diseña el límite antes de conectar herramientas
 
 Especifica estas piezas antes de otorgar acceso:
