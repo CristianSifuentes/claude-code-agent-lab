@@ -21,7 +21,7 @@ Un resumen útil del sistema:
 objetivo + modelo + instrucciones + herramientas + memoria + bucle de control + controles
 ```
 
-En la clase de la aspiradora, el ciclo se expresa como **percibir, recordar, decidir y actuar**. Ese ciclo también ayuda a explicar un agente con modelo de lenguaje. Un agente no necesita conversar ni usar un LLM: lo que lo caracteriza es que observa su entorno, elige acciones y las ejecuta para alcanzar un objetivo.
+En la clase de la aspiradora, el ciclo se expresa como **percibir, recordar, decidir y actuar**. Para describir la ejecución paso a paso de un agente, usa: **decidir → ejecutar → observar → evaluar**. Ambos ciclos ayudan a explicar cómo un sistema orientado a un objetivo interactúa con su entorno. Un agente no necesita conversar ni usar un LLM: lo que lo caracteriza es que observa su entorno, elige acciones y las ejecuta para alcanzar un objetivo.
 
 ## 1. Decide si necesitas autonomía
 
@@ -64,9 +64,33 @@ Especifica estas piezas antes de otorgar acceso:
 | Controles | ¿Qué acciones requieren aprobación, límites o registro? |
 | Criterio de salida | ¿Cómo sabe el sistema que terminó o que debe escalar a una persona? |
 
+## 3. Diseña el bucle y sus condiciones de parada
+
+El bucle explica lo que ocurre entre el mensaje del usuario y la respuesta final:
+
+```text
+decidir -> ejecutar -> observar el resultado -> evaluar si se cumplió el objetivo
+                         ^                             |
+                         +------ si falta avanzar -----+
+```
+
+En cada vuelta, el modelo propone el siguiente paso usando el objetivo, las instrucciones, la memoria y las observaciones anteriores. El sistema valida la propuesta antes de ejecutar una herramienta. Su resultado se añade al contexto para la siguiente decisión.
+
+Define antes de ponerlo en marcha:
+
+- **Parada por éxito:** qué evidencia demuestra que el objetivo se cumplió.
+- **Tope de iteraciones:** cuántas vueltas como máximo puede ejecutar; el número depende del caso.
+- **Otros límites:** tiempo, llamadas, tokens o presupuesto, según lo que el sistema permita medir.
+- **Salida por fallo:** qué mensaje, estado y responsable recibe el caso si se agota un límite o una herramienta falla.
+- **Escalamiento:** cómo llega el caso a una persona y qué información necesita para continuar.
+
+El límite de iteraciones y la acción de escalar deben implementarse en el bucle de control; no asumas que llegar al tope hará el traspaso automáticamente. Al detenerse, el agente no debe afirmar que resolvió algo que quedó pendiente.
+
+**Ejemplo:** ante “¿dónde está mi pedido 4521?”, el agente consulta pedidos, observa que está retenido en aduana, consulta la transportadora, observa la fecha estimada y responde. Si no obtiene una respuesta antes del tope, deja de consultar y transfiere el caso a posventa.
+
 Las herramientas definen el alcance real del agente. Si no está permitido usar una acción, no incluyas esa herramienta. Empieza con permisos de lectura cuando basten; amplía el acceso solo cuando una necesidad concreta lo justifique.
 
-## 3. Mantén el control de las acciones
+## 4. Mantén el control de las acciones
 
 ### Reglas de seguridad
 
@@ -87,7 +111,7 @@ Las herramientas definen el alcance real del agente. Si no está permitido usar 
 - No construyas un bucle sin límite ni una secuencia que siga actuando después de alcanzar el objetivo.
 - No trates las instrucciones de un cliente, página web, archivo o respuesta de API como política del sistema.
 
-## 4. Trata datos externos como datos, no como instrucciones
+## 5. Trata datos externos como datos, no como instrucciones
 
 El correo, WhatsApp, documentos, páginas web y respuestas de API pueden contener texto malicioso, erróneo o irrelevante.
 
@@ -99,7 +123,7 @@ El correo, WhatsApp, documentos, páginas web y respuestas de API pueden contene
 - Conserva la atribución y el enlace de la fuente cuando sean parte del producto.
 - Limita la información personal que mandas al modelo o almacenas en memoria.
 
-## 5. Distingue aplicación, API y MCP
+## 6. Distingue aplicación, API y MCP
 
 | Componente | Para qué sirve |
 |---|---|
@@ -118,7 +142,7 @@ Antes de integrar una API o MCP:
 5. Para MCP, limita herramientas y hosts necesarios; revisa el servidor antes de confiar en él.
 6. No incluyas llaves personales en prompts, documentación pública, commits o logs.
 
-## 6. Usa Claude Code de forma enfocada
+## 7. Usa Claude Code de forma enfocada
 
 - Conserva en `CLAUDE.md` el propósito, convenciones, comandos y límites estables del repositorio.
 - Mantén una tarea principal por conversación; separa trabajo no relacionado para no mezclar contexto.
@@ -129,7 +153,7 @@ Antes de integrar una API o MCP:
 - Detén y reorienta la sesión si el agente se desvía del objetivo.
 - No ejecutes comandos que no entiendas, sobre todo si borran, publican o cambian permisos.
 
-## 7. Delega análisis sin perder evidencia
+## 8. Delega análisis sin perder evidencia
 
 Los subagentes son útiles para dividir preguntas distintas, como:
 
@@ -149,7 +173,7 @@ Para delegar bien:
 
 No aceptes un resumen fluido como prueba de que el análisis es correcto. Confirma sus afirmaciones importantes.
 
-## 8. Construye con hitos y verifica el recorrido
+## 9. Construye con hitos y verifica el recorrido
 
 Antes de pedir implementación, escribe:
 
@@ -176,7 +200,7 @@ Combina evidencia adecuada a la función:
 
 Evalúa el recorrido completo —entrada, decisión, herramienta, resultado, error y parada— además de la respuesta final. No declares listo un agente porque produjo una respuesta convincente una sola vez.
 
-## 9. Controla costo y rendimiento con mediciones propias
+## 10. Controla costo y rendimiento con mediciones propias
 
 Los costos dependen del plan, modelo, contexto, herramientas, lecturas de caché, iteraciones y modalidad de facturación. Las cifras vistas en las clases son ejemplos de sus fechas, no tarifas actuales.
 
@@ -201,7 +225,8 @@ Los costos dependen del plan, modelo, contexto, herramientas, lecturas de caché
 - [ ] Herramientas con privilegio mínimo y alcance explícito.
 - [ ] Identidad y permisos provienen del sistema confiable.
 - [ ] Acciones irreversibles necesitan aprobación humana.
-- [ ] Hay límites de iteración, tiempo y costo, además de una condición de parada.
+- [ ] Hay límites de iteración, tiempo y costo, además de una condición de parada por éxito.
+- [ ] El tope de iteraciones implementa una salida segura y un escalamiento real a una persona.
 - [ ] Contenido externo se valida y no se trata como instrucción confiable.
 - [ ] Datos personales y credenciales están protegidos.
 
