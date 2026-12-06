@@ -5,7 +5,7 @@
 Esta guía reúne las ideas y reglas prácticas que hemos estudiado hasta ahora en dos cursos:
 
 - **Claude Code para Programadores:** las siete clases compartidas sobre creación, contexto, subagentes, conexión de datos y costos.
-- **Fundamentos de Agentes con IA:** las clases 1 a 3 compartidas sobre cuándo hace falta un agente, el ciclo de un agente y las piezas que rodean al modelo.
+- **Fundamentos de Agentes con IA:** las 18 clases compartidas sobre decisión, diseño, seguridad, evaluación y prototipado.
 
 Sirve como referencia antes de diseñar un agente, darle herramientas, implementar cambios con Claude Code o conectar fuentes externas. El temario puede cambiar; los nombres de modelos, interfaces, precios y límites deben comprobarse en documentación vigente.
 
@@ -66,6 +66,14 @@ Especifica estas piezas antes de otorgar acceso:
 | Controles | ¿Qué acciones requieren aprobación, límites o registro? |
 | Criterio de salida | ¿Cómo sabe el sistema que terminó o que debe escalar a una persona? |
 
+Describe cada herramienta con **nombre, propósito, momento de uso, entradas, salidas y permisos**. El agente usa esa descripción para escoger; el código debe validar los argumentos y la autorización antes de ejecutar.
+
+### Especificación y arquitectura
+
+Escribe primero una especificación breve que las personas puedan revisar: objetivo, usuarios, disparador, datos, reglas, permisos, memoria, parada, criterios de éxito y fuera de alcance. Deriva luego una arquitectura para construir: herramientas con esquemas, datos simulados, controles y pruebas. Lo no incluido en el alcance no se implementa.
+
+Usa datos ficticios durante el prototipo para recorrer casos sin tocar sistemas reales. Antes de conectar servicios de clientes, revisa la arquitectura contra la especificación y cada invariante.
+
 ## 3. Diseña el bucle y sus condiciones de parada
 
 El bucle explica lo que ocurre entre el mensaje del usuario y la respuesta final:
@@ -77,6 +85,8 @@ decidir -> ejecutar -> observar el resultado -> evaluar si se cumplió el objeti
 ```
 
 En cada vuelta, el modelo propone el siguiente paso usando el objetivo, las instrucciones, la memoria y las observaciones anteriores. El sistema valida la propuesta antes de ejecutar una herramienta. Su resultado se añade al contexto para la siguiente decisión.
+
+La memoria de tarea es el historial temporal de esa ejecución. La información que debe perdurar —por ejemplo, historial de reclamos— pertenece a un sistema de negocio auditable y se consulta con permisos, no a una memoria conversacional sin control. Excluye datos de pago y datos de otros clientes.
 
 Define antes de ponerlo en marcha:
 
@@ -103,6 +113,9 @@ Las herramientas definen el alcance real del agente. Si no está permitido usar 
 - Define límites de iteraciones, tiempo, costo y número de llamadas. Detén el agente si llega al límite.
 - Registra solicitudes, herramientas ejecutadas, decisiones de permiso y resultados con protección adecuada para datos personales.
 - Permite una salida segura: cancelar, pedir aclaración, escalar a una persona o responder que no puede continuar.
+- Comprueba que argumentos como número de pedido aparecen en el mensaje confiable o en resultados del sistema; rechaza datos que el modelo no puede respaldar.
+- Detecta llamadas repetidas a la misma herramienta con los mismos argumentos y termina de forma segura.
+- Si una herramienta sugiere una acción sensible, prepara la aprobación con datos verificados por el sistema, no con un resumen inventado por el modelo.
 
 ### No hagas esto
 
@@ -112,12 +125,15 @@ Las herramientas definen el alcance real del agente. Si no está permitido usar 
 - No permitas que contenido escrito por el usuario cambie quién es el usuario autenticado.
 - No construyas un bucle sin límite ni una secuencia que siga actuando después de alcanzar el objetivo.
 - No trates las instrucciones de un cliente, página web, archivo o respuesta de API como política del sistema.
+- No confíes únicamente en que el prompt impida una acción: elimina del menú las capacidades que el agente no debe ejecutar.
+- No dejes que el agente autorice un reembolso; permite que proponga y requiere validación del código y aprobación humana.
 
 ## 5. Trata datos externos como datos, no como instrucciones
 
 El correo, WhatsApp, documentos, páginas web y respuestas de API pueden contener texto malicioso, erróneo o irrelevante.
 
 - Separa las instrucciones confiables del contenido que el agente está leyendo.
+- Recuerda que el contenido de herramientas puede contener inyecciones directas o indirectas; clasifícalo como datos no confiables.
 - Valida el formato, los campos y los valores antes de usar una respuesta externa.
 - Usa listas permitidas para dominios, operaciones y tipos de archivo cuando aplique.
 - No aceptes URLs arbitrarias del cliente si el servidor puede llamar una fuente fija.
@@ -202,6 +218,8 @@ Combina evidencia adecuada a la función:
 
 Evalúa el recorrido completo —entrada, decisión, herramienta, resultado, error y parada— además de la respuesta final. No declares listo un agente porque produjo una respuesta convincente una sola vez.
 
+Incluye **casos normales, límite y adversarios**. Define invariantes que no pueden romperse, por ejemplo: no ejecutar acciones que requieren aprobación antes de aprobarlas, no entregar datos de otro cliente, no consultar identificadores sin evidencia y no responder con datos que no vengan de herramientas autorizadas. Ejecuta cada escenario varias veces y repite la evaluación después de cambiar modelo, instrucciones o herramientas. Si falla una invariante, no despliegues.
+
 ### Patrones para organizar trabajo con IA
 
 Elige el patrón según quién define la ruta y cómo se divide la tarea. En la clasificación estudiada, cinco patrones son flujos de trabajo y uno es un agente: los flujos mantienen una ruta diseñada por el equipo; el agente decide dinámicamente el siguiente paso dentro de los permisos definidos.
@@ -244,8 +262,12 @@ Los costos dependen del plan, modelo, contexto, herramientas, lecturas de caché
 - [ ] Acciones irreversibles necesitan aprobación humana.
 - [ ] Hay límites de iteración, tiempo y costo, además de una condición de parada por éxito.
 - [ ] El tope de iteraciones implementa una salida segura y un escalamiento real a una persona.
+- [ ] Hay detección de llamadas repetidas y validación de argumentos basada en procedencia.
 - [ ] Contenido externo se valida y no se trata como instrucción confiable.
 - [ ] Datos personales y credenciales están protegidos.
+- [ ] La memoria persistente vive en un sistema aprobado; el agente no conserva datos de pago ni datos de terceros.
+- [ ] Se probaron casos normales, límite y adversarios repetidamente sin romper invariantes.
+- [ ] El prototipo usa datos simulados y la especificación coincide con la arquitectura.
 
 ### Antes de aceptar o compartir
 
@@ -253,6 +275,7 @@ Los costos dependen del plan, modelo, contexto, herramientas, lecturas de caché
 - [ ] Verifiqué pruebas, errores, datos externos y recorrido del agente.
 - [ ] Comprobé fuentes, atribuciones y límites de cuota.
 - [ ] Revisé que no haya llaves, datos privados ni contenido inesperado.
+- [ ] Guardé las API keys en el gestor de secretos de la plataforma y revisé costo por ejecución.
 - [ ] Confirmé destino, visibilidad y autorización antes de hacer push o publicar.
 
 ## Plantilla breve de decisión
@@ -284,6 +307,7 @@ Cómo evaluaremos el recorrido completo:
 ## Apuntes relacionados
 
 - [Autoestudio: Claude Code, clases 1 a 7](autoestudio-claude-code-clases-1-a-7.md)
+- [Autoestudio: Fundamentos de Agentes con IA, clases 1 a 18](autoestudio-fundamentos-agentes-ia-clases-1-a-18.md)
 - [Manual reproducible de Mission Control Lab](reproduction-manual.md)
 - [Curso Fundamentos de Agentes con IA en Platzi](https://platzi.com/cursos/construir-agentes-ai/)
 - [Curso Claude Code para Programadores en Platzi](https://platzi.com/cursos/claude-code-dev/)
