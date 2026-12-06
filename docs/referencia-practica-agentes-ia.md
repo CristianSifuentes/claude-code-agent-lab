@@ -202,6 +202,21 @@ Combina evidencia adecuada a la función:
 
 Evalúa el recorrido completo —entrada, decisión, herramienta, resultado, error y parada— además de la respuesta final. No declares listo un agente porque produjo una respuesta convincente una sola vez.
 
+### Patrones para organizar trabajo con IA
+
+Elige el patrón según quién define la ruta y cómo se divide la tarea. En la clasificación estudiada, cinco patrones son flujos de trabajo y uno es un agente: los flujos mantienen una ruta diseñada por el equipo; el agente decide dinámicamente el siguiente paso dentro de los permisos definidos.
+
+| Patrón | Cómo funciona | Úsalo cuando |
+|---|---|---|
+| Encadenamiento | Pasos fijos; cada salida alimenta el siguiente paso. | La tarea siempre sigue la misma secuencia. |
+| Enrutamiento | Clasifica la entrada y la envía a un flujo especializado. | Hay categorías que requieren tratamientos distintos. |
+| Paralelización | Ejecuta revisiones independientes en paralelo y combina sus resultados. | Las comprobaciones son separables y no dependen entre sí. |
+| Orquestador y trabajadores | Un orquestador divide una tarea en partes y combina los resultados de trabajadores. | Una tarea grande se beneficia de análisis por partes. |
+| Evaluador y optimizador | Genera una respuesta, evalúa criterios y la mejora con una ruta definida. | Hay criterios de calidad claros que justifican iterar. |
+| Agente | El modelo elige herramientas y pasos siguientes según las observaciones. | El camino depende de lo que descubre al resolver el objetivo. |
+
+Los patrones se pueden combinar. Por ejemplo, enruta primero los mensajes de clientes: una consulta de pedido sigue un flujo fijo, un correo variado usa un paso cognitivo y un reclamo complejo pasa a un agente. El agente es una pieza dentro de un sistema mayor. Mantén revisión humana para acciones sensibles, incluso si están dentro de un flujo de trabajo.
+
 ## 10. Controla costo y rendimiento con mediciones propias
 
 Los costos dependen del plan, modelo, contexto, herramientas, lecturas de caché, iteraciones y modalidad de facturación. Las cifras vistas en las clases son ejemplos de sus fechas, no tarifas actuales.
@@ -262,8 +277,9 @@ Cómo evaluaremos el recorrido completo:
 3. Las herramientas determinan el alcance real.
 4. La autonomía exige permisos mínimos, límites y aprobación para acciones sensibles.
 5. Divide el trabajo, pide evidencia y verifica cada etapa.
-6. Distingue la API de producto de las herramientas que usa el agente.
-7. Mide costo y rendimiento en tareas propias; revisa precios vigentes.
+6. Combina patrones de flujo de trabajo y reserva el agente para decisiones que dependan del contexto descubierto.
+7. Distingue la API de producto de las herramientas que usa el agente.
+8. Mide costo y rendimiento en tareas propias; revisa precios vigentes.
 
 ## Apuntes relacionados
 
