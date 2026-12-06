@@ -23,7 +23,7 @@ Los ejemplos y cifras son los usados en las clases, no datos actuales garantizad
 
 ## Clase 1. ¿De verdad necesitas un agente de IA?
 
-El riesgo más caro puede ser escoger una solución más compleja de lo necesario. Un agente puede aumentar costos, latencia y posibilidades de fallo. Tienda Andina recibe cerca de 800 mensajes diarios en varios países y la gerencia propone automatizar toda la atención; la clase plantea analizar esa necesidad antes de aceptar la solución.
+El riesgo más caro puede ser escoger una solución más compleja de lo necesario. Un agente puede aumentar costos, latencia y posibilidades de fallo. Mi Tienda recibe cerca de 800 mensajes diarios en varios países y la gerencia propone automatizar toda la atención; la clase plantea analizar esa necesidad antes de aceptar la solución.
 
 **Idea clave:** empieza por el problema y el resultado que necesitan las personas; no por la palabra “agente”.
 
@@ -37,7 +37,7 @@ Un agente percibe el entorno, recuerda información, decide y actúa para cumpli
 
 ## Clase 3. ¿Por qué un modelo de IA no es un agente?
 
-El modelo propone acciones; el sistema que lo rodea las ejecuta, limita y registra. Las cinco piezas que completan el modelo son **instrucciones, herramientas, memoria, bucle de control y controles**. En Tienda Andina, el modelo puede pedir consultar un pedido, pero el código valida esa petición antes de ejecutarla.
+El modelo propone acciones; el sistema que lo rodea las ejecuta, limita y registra. Las cinco piezas que completan el modelo son **instrucciones, herramientas, memoria, bucle de control y controles**. En Mi Tienda, el modelo puede pedir consultar un pedido, pero el código valida esa petición antes de ejecutarla.
 
 **Idea clave:** el modelo no debe decidir por sí solo qué permisos tiene, quién es el cliente ni ejecutar una acción irreversible.
 
@@ -55,7 +55,7 @@ Hay tres escalones: **automatización** para reglas y secuencias fijas; **automa
 
 ## Clase 6. Auditar solicitudes antes de elegir
 
-Antes de construir, agrupa solicitudes y pregunta: **qué tipo son, cuántas llegan, qué datos contienen y qué sistemas se necesitan**. El desglose presentado para Tienda Andina asigna el estado de pedido a automatización, correos variados a automatización cognitiva y reclamos complejos y reembolsos a un agente. Mejorar la entrada con un formulario puede eliminar la necesidad de interpretar texto libre.
+Antes de construir, agrupa solicitudes y pregunta: **qué tipo son, cuántas llegan, qué datos contienen y qué sistemas se necesitan**. El desglose presentado para Mi Tienda asigna el estado de pedido a automatización, correos variados a automatización cognitiva y reclamos complejos y reembolsos a un agente. Mejorar la entrada con un formulario puede eliminar la necesidad de interpretar texto libre.
 
 **Idea clave:** mejora la calidad de los datos de entrada antes de añadir inteligencia.
 
