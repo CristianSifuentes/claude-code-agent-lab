@@ -55,7 +55,46 @@ Hay tres escalones: **automatización** para reglas y secuencias fijas; **automa
 
 ## Clase 6. Auditar solicitudes antes de elegir
 
-Antes de construir, agrupa solicitudes y pregunta: **qué tipo son, cuántas llegan, qué datos contienen y qué sistemas se necesitan**. El desglose presentado para Mi Tienda asigna el estado de pedido a automatización, correos variados a automatización cognitiva y reclamos complejos y reembolsos a un agente. Mejorar la entrada con un formulario puede eliminar la necesidad de interpretar texto libre.
+Antes de construir, agrupa solicitudes y pregunta: **qué tipo son, cuántas llegan, qué datos contienen y qué sistemas se necesitan**. En Mi Tienda, consulta de estado con número de pedido válido suele ser automatización; leer un correo libre para identificar la intención y extraer datos es automatización cognitiva; investigar un reclamo que requiere consultar varias fuentes y decidir los siguientes pasos puede justificar un agente. Una misma solicitud puede combinar niveles: la IA interpreta el correo y un flujo determinista consulta el pedido. Un formulario con campos obligatorios y opciones claras puede eliminar esa interpretación.
+
+### Treinta ejemplos para Mi Tienda
+
+La tabla clasifica la tarea principal. Automatiza cuando los datos están estructurados y las reglas son explícitas; usa automatización cognitiva para convertir contenido no estructurado en campos o categorías; reserva el agente para objetivos con varios pasos cuyo recorrido depende de lo que encuentre. En todos los casos, limita el acceso a los sistemas necesarios y registra las acciones.
+
+| Nivel | # | Ejemplo | Por qué corresponde |
+|---|---:|---|---|
+| Automatización | 1 | Consultar el estado, transportista y guía al recibir un número de pedido válido. | La entrada y la consulta siguen un formato conocido. |
+| Automatización | 2 | Pasar un pedido pagado a preparación y enviar la confirmación. | Un evento de pago verificado activa pasos fijos. |
+| Automatización | 3 | Calcular envío e impuestos con código postal, productos y tablas vigentes. | Se aplican reglas y datos tabulares. |
+| Automatización | 4 | Reservar existencias cuando se confirma el pago y liberarlas si se cancela antes del envío. | Son transiciones definidas por estados del pedido. |
+| Automatización | 5 | Enviar recordatorios de pago a las 24 y 48 horas, y detenerlos si el pago se registra. | El calendario y la condición de salida son explícitos. |
+| Automatización | 6 | Crear una guía de envío cuando la dirección y las dimensiones del paquete están validadas. | Los campos completos alimentan una integración fija. |
+| Automatización | 7 | Emitir la factura cuando el pago y los datos fiscales cumplen los requisitos. | La elegibilidad se comprueba con reglas verificables. |
+| Automatización | 8 | Avisar que un pedido está listo para recogerse al recibir el evento del almacén. | Un evento único dispara una notificación predefinida. |
+| Automatización | 9 | Generar una etiqueta de devolución si el formulario confirma plazo, producto elegible y motivo admitido. | El caso cabe en una política cerrada; el reembolso sigue su propio control. |
+| Automatización | 10 | Enviar un reporte diario de ventas, pedidos pendientes y productos bajo el mínimo de inventario. | El cálculo y el horario son estables y repetibles. |
+| Automatización cognitiva | 1 | Clasificar un correo como consulta de envío, factura, cambio, devolución o reclamo. | El modelo asigna texto libre a categorías conocidas. |
+| Automatización cognitiva | 2 | Extraer el número de pedido cuando aparece escrito con formatos distintos o dentro de una frase. | El dato existe, pero hay que localizarlo en prosa. |
+| Automatización cognitiva | 3 | Convertir un mensaje en campos: intención, pedido, productos afectados y resultado solicitado. | La tarea termina al producir un registro estructurado. |
+| Automatización cognitiva | 4 | Clasificar el motivo de devolución descrito por el cliente en el catálogo de Mi Tienda. | Requiere interpretar lenguaje, pero las categorías de salida son fijas. |
+| Automatización cognitiva | 5 | Resumir una conversación larga en problema, acciones previas y datos faltantes. | El resumen alimenta un flujo posterior establecido. |
+| Automatización cognitiva | 6 | Detectar el idioma del correo y traducirlo para que lo atienda el equipo adecuado. | El modelo transforma contenido sin elegir una estrategia de resolución. |
+| Automatización cognitiva | 7 | Identificar señales de urgencia o frustración para priorizar la cola de soporte. | La salida ajusta la prioridad; no promete compensaciones ni resuelve el caso. |
+| Automatización cognitiva | 8 | Extraer artículos, cantidades y tallas de una solicitud de cambio escrita en texto libre. | La IA normaliza la solicitud y luego un flujo fijo puede revisar existencias. |
+| Automatización cognitiva | 9 | Detectar que un mensaje nuevo probablemente duplica otro ticket abierto. | La similitud semántica ayuda a enlazar casos en una cola conocida. |
+| Automatización cognitiva | 10 | Leer una factura o comprobante adjunto y extraer folio, fecha e importe para validación. | OCR y extracción convierten un documento variable en campos revisables. |
+| Agente | 1 | Investigar un paquete marcado como entregado pero no recibido: revisar guía, evidencia, dirección e historial y determinar el siguiente paso permitido. | El recorrido cambia según las fuentes y los hallazgos. |
+| Agente | 2 | Resolver un producto equivocado o dañado: verificar pedido, artículo, evidencia, política y existencias antes de proponer una solución. | Requiere reunir pruebas y elegir entre varias rutas válidas. |
+| Agente | 3 | Gestionar un cambio de varios productos y tallas, comprobando disponibilidad, devolución y envíos asociados. | Las dependencias entre artículos cambian el plan. |
+| Agente | 4 | Atender un reclamo con varios contactos previos y problemas relacionados en más de un pedido. | Debe reconstruir el contexto y coordinar pasos entre registros. |
+| Agente | 5 | Preparar un reembolso excepcional después de verificar entrega, devolución, pagos y política, y solicitar aprobación antes de ejecutarlo. | La investigación es variable y la acción económica necesita autorización. |
+| Agente | 6 | Gestionar un pedido retrasado o en preventa: comparar inventario y fechas, revisar opciones permitidas y consultar la preferencia del cliente. | La solución depende de disponibilidad y de la decisión del cliente. |
+| Agente | 7 | Resolver intentos de entrega fallidos: consultar al transportista, confirmar la dirección y coordinar reenvío o recogida. | Cada intento y respuesta determina el siguiente paso. |
+| Agente | 8 | Tramitar una garantía: comprobar compra y cobertura, guiar diagnósticos y encaminar reparación, reemplazo o revisión humana. | Combina políticas, evidencias y pasos de diagnóstico. |
+| Agente | 9 | Gestionar un cambio de dirección después del despacho: verificar estado y opciones del transportista antes de solicitar una redirección. | No siempre se puede redirigir; la acción depende del estado real del envío. |
+| Agente | 10 | Conciliar un pedido con cargos, cancelaciones y devoluciones que no coinciden entre los registros de pago y soporte. | Requiere investigar varias fuentes y explicar discrepancias antes de actuar. |
+
+Un agente no debe ejecutar automáticamente todo lo que parezca complejo. Define qué datos puede consultar, qué acciones puede preparar y cuáles requieren aprobación humana; en especial, reembolsos excepcionales, cancelaciones posteriores al despacho y cambios con impacto económico. Si un formulario logra capturar los datos y condiciones necesarios, algunos casos pueden bajar de nivel y resolverse con reglas.
 
 **Idea clave:** mejora la calidad de los datos de entrada antes de añadir inteligencia.
 
