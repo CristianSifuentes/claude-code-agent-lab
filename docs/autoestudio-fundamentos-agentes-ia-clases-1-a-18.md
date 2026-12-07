@@ -131,6 +131,63 @@ Cinco patrones organizan **flujos de trabajo** y uno describe al **agente**:
 
 **Idea clave:** combina patrones; usa un agente solo donde la ruta dependa de lo que vaya encontrando.
 
+### Diagrama secuencial: de la entrada a la salida
+
+```mermaid
+flowchart TD
+    IN([Entrada: solicitud, objetivo y datos]) --> ROUTER{Enrutador clasifica la solicitud}
+    ROUTER -->|Pedido| ORDER[Flujo especializado de pedidos]
+    ROUTER -->|Devolución| RETURN[Flujo especializado de devoluciones]
+    ROUTER -->|Reclamo complejo| CLAIM[Flujo especializado de reclamos]
+
+    ORDER --> C1
+    RETURN --> C1
+    CLAIM --> C1
+    C1[Paso fijo 1: preparar y validar el contexto] -->|Su salida alimenta al siguiente paso| C2[Paso fijo 2: aplicar reglas conocidas]
+    C2 --> ORCH[Orquestador: revisa el objetivo y divide el trabajo]
+    ORCH --> SPLIT[Asigna subtareas independientes]
+
+    subgraph PAR[Paralelización: los trabajadores inician al mismo tiempo]
+        A[Trabajador A: consulta del pedido]
+        B[Trabajador B: revisión de la política]
+        C[Trabajador C: investigar la entrega]
+        DECIDE{Modelo: según lo observado, ¿qué herramienta o paso sigue?}
+        TOOL[Invocar la herramienta permitida]
+        OBS[Observar el resultado y añadirlo al contexto]
+        GOAL{¿Hay datos suficientes para la subtarea?}
+        LIMIT{¿Se alcanzó el máximo de vueltas?}
+        HUMAN[Escalar la subtarea a una persona]
+        COUT[Entregar resultado del trabajador C]
+
+        C --> DECIDE
+        DECIDE --> TOOL --> OBS --> GOAL
+        GOAL -->|Sí| COUT
+        GOAL -->|No| LIMIT
+        LIMIT -->|No: continuar| DECIDE
+        LIMIT -->|Sí: detener| HUMAN --> COUT
+    end
+
+    SPLIT --> A
+    SPLIT --> B
+    SPLIT --> C
+    A --> JOIN[Orquestador: reúne los resultados]
+    B --> JOIN
+    COUT --> JOIN
+    JOIN --> DRAFT[Paso fijo 3: combinar hallazgos y redactar una salida]
+    DRAFT --> EVAL[Evaluador: comprobar exactitud, integridad y reglas]
+    EVAL --> PASS{¿Cumple los criterios?}
+    PASS -->|Sí| OUT([Salida: respuesta con resultados y fuentes])
+    PASS -->|No| RETRY{¿Quedan intentos de mejora?}
+    RETRY -->|Sí| OPT[Optimizador: corregir según la evaluación]
+    OPT --> EVAL
+    RETRY -->|No| REVIEW[Revisión humana del caso]
+    REVIEW --> OUT
+```
+
+**Cómo leerlo:** el enrutador elige un flujo especializado; los pasos fijos encadenan sus salidas; el orquestador divide y reúne subtareas que corren en paralelo. Dentro de una subtarea, el modelo puede repetir el ciclo **decidir → usar herramienta → observar** hasta tener datos suficientes o llegar al límite. Al final, el evaluador acepta la salida o envía observaciones al optimizador para una cantidad limitada de reintentos; si no cumple, el caso pasa a revisión humana.
+
+El diagrama combina los seis patrones para explicar cómo pueden trabajar juntos. En un caso sencillo, omite las ramas paralelas o el agente y conserva solo los pasos que aportan valor.
+
 ## Clase 11. Instrucciones y herramientas
 
 Las instrucciones definen **rol, objetivo, reglas y tono**. Cada herramienta necesita nombre, propósito, entradas, salidas y permisos claros. El menú de herramientas determina el alcance real del agente: entrega lectura cuando sea suficiente y separa la propuesta de una acción sensible de su ejecución.
